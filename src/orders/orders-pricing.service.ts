@@ -33,6 +33,7 @@ export class OrdersPricingService {
         : subtotal >= ORDERS_BASE_DISCOUNT_THRESHOLD_MEDIUM
           ? ORDERS_BASE_DISCOUNT_RATE_MEDIUM
           : 0;
+
     const baseDiscount = subtotal * baseDiscountRate;
     const couponDiscount = this.calculateCouponDiscount(subtotal - baseDiscount, payload.couponCode);
     const rawDiscount = baseDiscount + couponDiscount;

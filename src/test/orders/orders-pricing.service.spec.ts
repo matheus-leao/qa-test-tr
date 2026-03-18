@@ -7,10 +7,13 @@ describe('OrdersPricingService', () => {
   beforeEach(() => {
     service = new OrdersPricingService();
   });
+  
+describe('calculateQuote', () => {
 
   const testCases = [
-    // {state: 'SP', subtotal: 199.99, discount: 0, shipping:29.99, tax: 41.39, total: 271.39 }
-    {state: 'SP', subtotal: 100, discount: 0, shipping:15, tax: 20.7, total: 135.70 },
+    {state: 'SP', subtotal: 199, discount: 0, shipping:15, tax: 38.52, total: 252.52 },
+    {state: 'SP', subtotal: 200, discount: 10, shipping:15, tax: 36.90, total: 241.90 },
+    {state: 'SP', subtotal: 500, discount: 50, shipping:0, tax: 81, total: 531 },
   ]
 
   test.each(testCases)(`should calculate quote with base discount, coupon and free shipping in $state`, ({state, subtotal, discount, shipping, tax, total}) => {
@@ -32,7 +35,9 @@ describe('OrdersPricingService', () => {
     expect(quote.tax).toBe(tax);
     expect(quote.total).toBe(total);
   });
+  });
 
+  describe('VerifyExceptions', () => {
   it('should throw BadRequestException for empty items', () => {
     // Arrange
     const payload = { state: 'SP', items: [] };
@@ -51,6 +56,7 @@ describe('OrdersPricingService', () => {
 
     // Act & Assert
     expect(() => service.calculateQuote(payload as any)).toThrow(BadRequestException);
+  });
   });
 
   describe('calculateCouponDiscount', () => {
