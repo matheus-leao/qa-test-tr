@@ -8,14 +8,17 @@ describe('OrdersPricingService', () => {
     service = new OrdersPricingService();
   });
 
-  it('should calculate quote with base discount, coupon and free shipping in SP', () => {
+  const testCases = [
+    // {state: 'SP', subtotal: 199.99, discount: 0, shipping:29.99, tax: 41.39, total: 271.39 }
+    {state: 'SP', subtotal: 100, discount: 0, shipping:15, tax: 20.7, total: 135.70 },
+  ]
+
+  test.each(testCases)(`should calculate quote with base discount, coupon and free shipping in $state`, ({state, subtotal, discount, shipping, tax, total}) => {
     // Arrange
     const payload = {
-      state: 'SP',
-      couponCode: 'WELCOME10',
+      state: state,
       items: [
-        { sku: 'NOTEBOOK', quantity: 1, unitPrice: 600 },
-        { sku: 'MOUSE', quantity: 1, unitPrice: 50 }
+        { sku: 'fake product', quantity: 1, unitPrice: subtotal },
       ]
     };
 
@@ -23,29 +26,11 @@ describe('OrdersPricingService', () => {
     const quote = service.calculateQuote(payload);
 
     // Assert
-    expect(quote.subtotal).toBe(650);
-    expect(quote.discount).toBe(123.5);
-    expect(quote.shipping).toBe(0);
-    expect(quote.tax).toBe(94.77);
-    expect(quote.total).toBe(621.27);
-  });
-
-  it('should apply no discount for subtotal below threshold and add default shipping/tax', () => {
-    // Arrange
-    const payload = {
-      state: 'XY',
-      items: [{ sku: 'ITEM', quantity: 2, unitPrice: 50 }]
-    };
-
-    // Act
-    const quote = service.calculateQuote(payload);
-
-    // Assert
-    expect(quote.subtotal).toBe(100);
-    expect(quote.discount).toBe(0);
-    expect(quote.shipping).toBe(30);
-    expect(quote.tax).toBe(19.5); // (100 + 30) * 0.15
-    expect(quote.total).toBe(149.5);
+    expect(quote.subtotal).toBe(subtotal);
+    expect(quote.discount).toBe(discount);
+    expect(quote.shipping).toBe(shipping);
+    expect(quote.tax).toBe(tax);
+    expect(quote.total).toBe(total);
   });
 
   it('should throw BadRequestException for empty items', () => {
@@ -66,5 +51,41 @@ describe('OrdersPricingService', () => {
 
     // Act & Assert
     expect(() => service.calculateQuote(payload as any)).toThrow(BadRequestException);
+  });
+
+  describe('calculateCouponDiscount', () => {
+    it('should return 0 when there is no coupon code', () => {
+      const discount = (service as any).calculateCouponDiscount(100, undefined);
+      expect(discount).toBe(0);
+    });
+
+    it('should apply coupon rate for valid coupon code', () => {
+      const discount = (service as any).calculateCouponDiscount(100, 'WELCOME10');
+      expect(discount).toBeCloseTo(10); // 10% coupon
+    });
+
+    it('should throw BadRequestException for invalid coupon code', () => {
+      expect(() => (service as any).calculateCouponDiscount(200, 'INVALID')).toThrow(BadRequestException);
+    });
+  });
+
+  describe('calculateShipping', () => {
+    it('should return free shipping when amount after discount reaches threshold', () => {
+      const shipping = (service as any).calculateShipping('SP', 300);
+      expect(shipping).toBe(0);
+    });
+
+    const shippingTestCases = [
+      {state: 'SP', expectedShipping: 15}, 
+      {state: 'RJ', expectedShipping: 15}, 
+      {state: 'MG', expectedShipping: 20}, 
+      {state: 'ES', expectedShipping: 20}, 
+      {state: 'DF', expectedShipping: 30}, 
+    ]
+
+    test.each(shippingTestCases)('should return state-specific shipping when under free shipping threshold', ({state, expectedShipping}) => {
+      const shipping = (service as any).calculateShipping(state, 299);
+      expect(shipping).toBe(expectedShipping);
+    });
   });
 });

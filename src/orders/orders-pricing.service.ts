@@ -55,7 +55,7 @@ export class OrdersPricingService {
     };
   }
 
-  private calculateCouponDiscount(amount: number, couponCode?: string): number {
+  protected calculateCouponDiscount(amount: number, couponCode?: string): number {
     if (!couponCode) {
       return 0;
     }
@@ -69,7 +69,7 @@ export class OrdersPricingService {
     return amount * discountRate;
   }
 
-  private calculateShipping(state: string, amountAfterDiscount: number): number {
+  protected calculateShipping(state: string, amountAfterDiscount: number): number {
     if (amountAfterDiscount >= ORDERS_FREE_SHIPPING_THRESHOLD) {
       return 0;
     }
