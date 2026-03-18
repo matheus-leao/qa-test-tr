@@ -1,4 +1,4 @@
-import { IsNumber, IsString, Min } from 'class-validator';
+import { IsNumber, IsString, Min } from "class-validator";
 
 export class OrderItemDto {
   @IsString()
@@ -12,4 +12,3 @@ export class OrderItemDto {
   @Min(0.01)
   unitPrice!: number;
 }
-
