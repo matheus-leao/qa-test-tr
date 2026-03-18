@@ -240,4 +240,3 @@ curl -i -X PATCH http://localhost:3000/orders/<NEW_CREATED_ORDER_ID>/status \
 ## Assessment guide
 
 Detailed candidate instructions and evaluation criteria are available in `ASSESSMENT.md`.
-

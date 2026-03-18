@@ -1,15 +1,15 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { QuoteOrderDto } from './dto/quote-order.dto';
-import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
-import { Order, QuoteResult } from './order.interface';
-import { OrdersService } from './orders.service';
+import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
+import { CreateOrderDto } from "./dto/create-order.dto";
+import { QuoteOrderDto } from "./dto/quote-order.dto";
+import { UpdateOrderStatusDto } from "./dto/update-order-status.dto";
+import { Order, QuoteResult } from "./order.interface";
+import { OrdersService } from "./orders.service";
 
-@Controller('orders')
+@Controller("orders")
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @Post('quote')
+  @Post("quote")
   quoteOrder(@Body() payload: QuoteOrderDto): QuoteResult {
     return this.ordersService.calculateQuote(payload);
   }
@@ -19,14 +19,16 @@ export class OrdersController {
     return this.ordersService.createOrder(payload);
   }
 
-  @Get(':id')
-  getOrder(@Param('id') id: string): Order {
+  @Get(":id")
+  getOrder(@Param("id") id: string): Order {
     return this.ordersService.getOrderById(id);
   }
 
-  @Patch(':id/status')
-  updateStatus(@Param('id') id: string, @Body() payload: UpdateOrderStatusDto): Order {
+  @Patch(":id/status")
+  updateStatus(
+    @Param("id") id: string,
+    @Body() payload: UpdateOrderStatusDto,
+  ): Order {
     return this.ordersService.updateOrderStatus(id, payload.status);
   }
 }
-

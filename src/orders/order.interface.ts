@@ -1,4 +1,4 @@
-import { OrderStatus } from './order-status.enum';
+import { OrderStatus } from "./order-status.enum";
 
 export interface OrderItem {
   sku: string;
@@ -23,4 +23,3 @@ export interface Order extends QuoteResult {
   couponCode?: string;
   createdAt: string;
 }
-

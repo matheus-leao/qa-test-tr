@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { Order } from './order.interface';
-import { OrderStatus } from './order-status.enum';
+import { Injectable } from "@nestjs/common";
+import { Order } from "./order.interface";
+import { OrderStatus } from "./order-status.enum";
 
 @Injectable()
 export class OrdersRepository {
@@ -9,7 +9,7 @@ export class OrdersRepository {
 
   nextId(): string {
     this.sequence += 1;
-    return `ord_${this.sequence.toString().padStart(4, '0')}`;
+    return `ord_${this.sequence.toString().padStart(4, "0")}`;
   }
 
   save(order: Order): Order {
@@ -32,4 +32,3 @@ export class OrdersRepository {
     return updated;
   }
 }
-

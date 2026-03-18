@@ -1,6 +1,12 @@
-import { Type } from 'class-transformer';
-import { IsArray, IsOptional, IsString, Length, ValidateNested } from 'class-validator';
-import { OrderItemDto } from './order-item.dto';
+import { Type } from "class-transformer";
+import {
+  IsArray,
+  IsOptional,
+  IsString,
+  Length,
+  ValidateNested,
+} from "class-validator";
+import { OrderItemDto } from "./order-item.dto";
 
 export class QuoteOrderDto {
   @IsString()
@@ -16,4 +22,3 @@ export class QuoteOrderDto {
   @IsString()
   couponCode?: string;
 }
-
